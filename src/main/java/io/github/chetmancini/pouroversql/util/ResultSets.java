@@ -134,50 +134,46 @@ public final class ResultSets {
     }
 
     private static Object materialize(Object value) throws SQLException {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof Array array) {
-            try {
-                return materializeArray(array.getArray());
-            } finally {
-                free(array::free);
+        return switch (value) {
+            case null -> null;
+            case Array array -> {
+                try {
+                    yield materializeArray(array.getArray());
+                } finally {
+                    free(array::free);
+                }
             }
-        }
-        if (value instanceof Clob clob) {
-            try {
-                long length = clob.length();
-                return length == 0 ? "" : clob.getSubString(1, Math.toIntExact(length));
-            } finally {
-                free(clob::free);
+            case Clob clob -> {
+                try {
+                    long length = clob.length();
+                    yield length == 0 ? "" : clob.getSubString(1, Math.toIntExact(length));
+                } finally {
+                    free(clob::free);
+                }
             }
-        }
-        if (value instanceof SQLXML xml) {
-            try {
-                return xml.getString();
-            } finally {
-                free(xml::free);
+            case SQLXML xml -> {
+                try {
+                    yield xml.getString();
+                } finally {
+                    free(xml::free);
+                }
             }
-        }
-        if (value instanceof Blob blob) {
-            try {
-                long length = blob.length();
-                return base64(length == 0 ? new byte[0] : blob.getBytes(1, Math.toIntExact(length)));
-            } finally {
-                free(blob::free);
+            case Blob blob -> {
+                try {
+                    long length = blob.length();
+                    yield base64(length == 0 ? new byte[0] : blob.getBytes(1, Math.toIntExact(length)));
+                } finally {
+                    free(blob::free);
+                }
             }
-        }
-        if (value instanceof byte[] bytes) {
-            return base64(bytes);
-        }
-        if (value.getClass().isArray()) {
-            return materializeArray(value);
-        }
-        if (value instanceof Number || value instanceof java.util.Date || value instanceof TemporalAccessor
-                || isPlatformType(value.getClass())) {
-            return value;
-        }
-        return value.toString();
+            case byte[] bytes -> base64(bytes);
+            case Number number -> number;
+            case java.util.Date date -> date;
+            case TemporalAccessor temporal -> temporal;
+            case Object array when array.getClass().isArray() -> materializeArray(array);
+            case Object platform when isPlatformType(platform.getClass()) -> platform;
+            default -> value.toString();
+        };
     }
 
     private static List<Object> materializeArray(Object array) throws SQLException {

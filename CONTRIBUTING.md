@@ -4,7 +4,7 @@ Thanks for taking a look. Bug reports, fixes and small features are welcome.
 
 ## Build and test
 
-You need Java 21 and nothing else; the Gradle wrapper does the rest.
+You need Java 25 and nothing else; the Gradle wrapper does the rest.
 
 ```
 ./gradlew build          # compile, unit tests, examples, demo tests
@@ -28,7 +28,7 @@ These start PostgreSQL and MySQL in Testcontainers, so they need Docker. Without
 
 ## Code style
 
-Follow the surrounding code. Java 21, four-space indentation, no wildcard imports, and Javadoc on public API (doclint runs in `./gradlew javadoc`). Prefer a small test next to the change over a long explanation. Do not add a dependency without checking whether one already in the build does the job.
+Follow the surrounding code. Java 25, four-space indentation, no wildcard imports, and Javadoc on public API (doclint runs in `./gradlew javadoc`). Prefer a small test next to the change over a long explanation. Do not add a dependency without checking whether one already in the build does the job.
 
 If you change anything the README shows, change the marked snippet in `examples/` as well. A test in `:examples` fails when the README and the compiled snippets drift apart.
 

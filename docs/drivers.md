@@ -2,9 +2,9 @@
 
 | Engine | Driver artifact / class | Bundled in the CLI jar? | How to supply | E2E tested |
 |--------|-------------------------|----------|---------------|------------|
-| PostgreSQL | `org.postgresql:postgresql:42.7.14`, class `org.postgresql.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Yes (`postgres:16-alpine`) |
+| PostgreSQL | `org.postgresql:postgresql:42.7.15`, class `org.postgresql.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Yes (`postgres:16-alpine`) |
 | MySQL | `com.mysql:mysql-connector-j:26.10.0`, class `com.mysql.cj.jdbc.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Yes (`mysql:8.4`) |
-| SQL Server | `com.microsoft.sqlserver:mssql-jdbc:13.6.2.jre11`, class `com.microsoft.sqlserver.jdbc.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
+| SQL Server | `com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11`, class `com.microsoft.sqlserver.jdbc.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
 | Snowflake | `net.snowflake:snowflake-jdbc:4.4.1`, class `net.snowflake.client.jdbc.SnowflakeDriver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
 | Redshift | `com.amazon.redshift:redshift-jdbc42:2.3.0` (Maven Central), class `com.amazon.redshift.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
 | Informix | `com.ibm.informix:jdbc:15.0.1.4` (Maven Central), class `com.informix.jdbc.IfxDriver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
@@ -34,7 +34,7 @@ Supply the jar on the classpath:
 
 ## Engine notes
 
-- **SQL Server.** Omitting `encrypt` uses the driver's default (`true` for `mssql-jdbc:13.6.2.jre11`). Certificate trust is not relaxed: `trustServerCertificate` remains `false` by default. Set `encrypt=false` to opt out explicitly.
+- **SQL Server.** Omitting `encrypt` uses the driver's default (`true` for `mssql-jdbc:13.6.3.jre11`). Certificate trust is not relaxed: `trustServerCertificate` remains `false` by default. Set `encrypt=false` to opt out explicitly.
 - **Redshift.** The `language` connection property no longer exists in the Redshift 2.x driver, so it was dropped. Other properties are passed to the driver as is.
 - **Snowflake.** The host must be the account URL, `<account>.snowflakecomputing.com`. The client builds `jdbc:snowflake://<host>[:<port>]` from it and sets the database as the `db` property. Properties such as `warehouse` and `role` are passed to the driver.
 

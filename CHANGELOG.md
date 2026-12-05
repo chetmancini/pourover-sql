@@ -20,7 +20,7 @@
 - JDBC drivers are optional: the library POM lists only `slf4j-api` and Gson, applications add the driver they use, and a missing driver fails with an `IllegalStateException` naming the artifact. The CLI fat jar bundles all drivers or a subset (`./gradlew shadowJar -Pengines=postgres,mysql`).
 - The Java API is rebuilt around records and `Pourover`; see the migration table below.
 - The package moved from `com.simondata.pouroversql` to `io.github.chetmancini.pouroversql`.
-- Gradle Kotlin DSL, Java 21, JUnit 6 (Jupiter API) and AssertJ.
+- Gradle Kotlin DSL, Java 25, JUnit 6 (Jupiter API) and AssertJ.
 - Behavior changes you may notice (details below): rows are plain `LinkedHashMap`s, JSON output is not HTML-escaped, dates and times are ISO-8601, key-case collisions throw, errors are thrown instead of logged, queries run with autocommit off and are rolled back unless the caller's connection is already in a transaction, CLI exit codes, the CLI no longer forces logging to TRACE, and the Athena driver is user-supplied.
 
 ### Removed
@@ -119,7 +119,7 @@ try (RowStream stream = db.stream("SELECT * FROM big_table")) {
 
 ### Build
 
-- Java 21 toolchain and H2-backed tests (see Changed for the rest). The CLI is built on picocli instead of commons-cli. `slf4j-simple` is now only on the CLI runtime classpath.
+- Gradle 9.9.3, a Java 25 toolchain, and current dependency releases (PostgreSQL 42.7.15, SQL Server 13.6.3.jre11) across the library, playground and examples. H2-backed tests (see Changed for the rest). The CLI is built on picocli instead of commons-cli. `slf4j-simple` is now only on the CLI runtime classpath.
 
 ### Known limitations
 

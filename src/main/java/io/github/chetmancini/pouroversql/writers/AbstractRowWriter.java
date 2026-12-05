@@ -18,23 +18,19 @@ package io.github.chetmancini.pouroversql.writers;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Base class for row writers.
  */
 public abstract class AbstractRowWriter implements RowWriter {
 
-    public abstract void writeRow(Map<String, Object> row);
-
+    @Override
     public int writeRows(List<Map<String, Object>> rows) {
-        AtomicInteger counter = new AtomicInteger();
-        rows.forEach(row -> {
-            this.writeRow(row);
-            counter.getAndIncrement();
-        });
-        return counter.intValue();
+        int count = 0;
+        for (Map<String, Object> row : rows) {
+            writeRow(row);
+            count++;
+        }
+        return count;
     }
-
-    public abstract void close();
 }

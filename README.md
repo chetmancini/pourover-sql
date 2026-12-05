@@ -13,7 +13,7 @@ Pour-Over SQL runs a SQL query against a JDBC database and gives you the rows: a
 
 ### Try it in the browser (about a minute)
 
-You need Java 21. From a clone of this repository:
+You need Java 25. From a clone of this repository:
 
 ```
 ./gradlew :demo:run
@@ -58,7 +58,7 @@ Add `--dry` to print the parameters without connecting. The password, recognized
 
 ## Install
 
-Nothing is published yet. For now, build from source with the Gradle wrapper (Java 21):
+Nothing is published yet. For now, build from source with the Gradle wrapper (Java 25):
 
 ```
 git clone https://github.com/chetmancini/pourover-sql.git
@@ -73,7 +73,7 @@ JDBC drivers are optional. The library depends only on `slf4j-api` and Gson, so 
 ```kotlin
 dependencies {
     implementation("io.github.chetmancini:pourover-sql:<version>")
-    runtimeOnly("org.postgresql:postgresql:42.7.14")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 }
 ```
 

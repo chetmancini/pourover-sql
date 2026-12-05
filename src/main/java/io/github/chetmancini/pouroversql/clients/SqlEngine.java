@@ -32,39 +32,17 @@ public enum SqlEngine {
     SNOWFLAKE;
 
     private static String normalizeName(String name) {
-        String result;
-        String cleaned = name.toUpperCase(Locale.ROOT).replaceAll(" ", "_");
-        switch (cleaned) {
-            case "AWSATHENA":
-            case "AWS_ATHENA":
-                result = ATHENA.name();
-                break;
-            case "AZURE":
-            case "SQL_SERVER":
-            case "MS_SQL":
-            case "MICROSOFT_SQL_SERVER":
-            case "MS_SQL_SERVER":
-            case "MSSQL":
-                result = SQLSERVER.name();
-                break;
-            case "MARIADB":
-            case "MARIA":
-                result = MYSQL.name();
-                break;
-            case "ORACLE_DB":
-                result = ORACLE.name();
-                break;
-            case "POSTGRES":
-                result = POSTGRESQL.name();
-                break;
-            case "IBM_INFORMIX":
-                result = INFORMIX.name();
-                break;
-            default:
-                result = name.toUpperCase(Locale.ROOT);
-                break;
-        }
-        return result;
+        String cleaned = name.toUpperCase(Locale.ROOT).replace(' ', '_');
+        return switch (cleaned) {
+            case "AWSATHENA", "AWS_ATHENA" -> ATHENA.name();
+            case "AZURE", "SQL_SERVER", "MS_SQL", "MICROSOFT_SQL_SERVER", "MS_SQL_SERVER", "MSSQL" ->
+                    SQLSERVER.name();
+            case "MARIADB", "MARIA" -> MYSQL.name();
+            case "ORACLE_DB" -> ORACLE.name();
+            case "POSTGRES" -> POSTGRESQL.name();
+            case "IBM_INFORMIX" -> INFORMIX.name();
+            default -> name.toUpperCase(Locale.ROOT);
+        };
     }
 
     /**

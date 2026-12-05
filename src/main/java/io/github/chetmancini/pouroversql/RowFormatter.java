@@ -123,7 +123,7 @@ public final class RowFormatter {
             return "";
         }
         // Lists and maps (for example materialized SQL arrays) are written as JSON.
-        String text = normalized instanceof Map || normalized instanceof List
+        String text = normalized instanceof Map<?, ?> || normalized instanceof Collection<?>
                 ? GSON.toJson(normalized) : normalized.toString();
         // Decide from the rendered text so json/jsonb objects, arrays, Clobs, etc. are quoted too.
         if (text.contains(delimiter) || text.contains(QUOTE) || text.indexOf('\n') >= 0
@@ -186,28 +186,16 @@ public final class RowFormatter {
     }
 
     private static String formatTemporal(TemporalAccessor temporal) {
-        if (temporal instanceof LocalDateTime) {
-            return DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(temporal);
-        }
-        if (temporal instanceof LocalDate) {
-            return DateTimeFormatter.ISO_LOCAL_DATE.format(temporal);
-        }
-        if (temporal instanceof LocalTime) {
-            return DateTimeFormatter.ISO_LOCAL_TIME.format(temporal);
-        }
-        if (temporal instanceof OffsetDateTime) {
-            return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(temporal);
-        }
-        if (temporal instanceof ZonedDateTime) {
-            return DateTimeFormatter.ISO_ZONED_DATE_TIME.format(temporal);
-        }
-        if (temporal instanceof OffsetTime) {
-            return DateTimeFormatter.ISO_OFFSET_TIME.format(temporal);
-        }
-        if (temporal instanceof Instant) {
-            return DateTimeFormatter.ISO_INSTANT.format(temporal);
-        }
-        // Year, YearMonth, MonthDay, DayOfWeek, ...: their toString() is ISO-8601 or a plain name.
-        return temporal.toString();
+        return switch (temporal) {
+            case LocalDateTime t -> DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(t);
+            case LocalDate t -> DateTimeFormatter.ISO_LOCAL_DATE.format(t);
+            case LocalTime t -> DateTimeFormatter.ISO_LOCAL_TIME.format(t);
+            case OffsetDateTime t -> DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(t);
+            case ZonedDateTime t -> DateTimeFormatter.ISO_ZONED_DATE_TIME.format(t);
+            case OffsetTime t -> DateTimeFormatter.ISO_OFFSET_TIME.format(t);
+            case Instant t -> DateTimeFormatter.ISO_INSTANT.format(t);
+            // Year, YearMonth, MonthDay, DayOfWeek, ...: their toString() is ISO-8601 or a plain name.
+            default -> temporal.toString();
+        };
     }
 }

@@ -41,6 +41,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Callable;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -56,7 +57,7 @@ import java.util.function.Supplier;
         description = "Runs a SQL query (from --sql or stdin) and writes the result to a file.",
         versionProvider = PouroverCommand.ManifestVersion.class,
         sortOptions = false)
-public class PouroverCommand implements java.util.concurrent.Callable<Integer> {
+public class PouroverCommand implements Callable<Integer> {
 
     static final String ENV_VAR_PASSWORD_KEY = "EXTRACT_DB_PASSWORD";
     static final String DEFAULT_OUTPUT_FILENAME = "query_result.json";

@@ -90,7 +90,8 @@ public final class Playground {
         int port = env == null || env.isBlank() ? 8080 : Integer.parseInt(env.trim());
         Running running = start(port);
         System.out.println("Pour-Over SQL playground: http://localhost:" + running.port());
-        Runtime.getRuntime().addShutdownHook(new Thread(running::close));
+        Runtime.getRuntime().addShutdownHook(
+                Thread.ofPlatform().name("playground-shutdown").unstarted(running::close));
     }
 
     /** Starts the playground on the loopback interface. Use port 0 for an ephemeral port. */
@@ -136,11 +137,8 @@ public final class Playground {
             this.database = database;
             this.limits = limits;
             this.options = QueryOptions.of(500, MAX_ROWS + 1, limits.jdbcTimeoutSeconds());
-            this.queryExecutor = Executors.newFixedThreadPool(4, runnable -> {
-                Thread thread = new Thread(runnable, "playground-query");
-                thread.setDaemon(true);
-                return thread;
-            });
+            this.queryExecutor = Executors.newFixedThreadPool(4,
+                    Thread.ofPlatform().daemon().name("playground-query-", 0).factory());
             this.pourover = Pourover.of(trackQueries(database.reader(), currentRun));
         }
 

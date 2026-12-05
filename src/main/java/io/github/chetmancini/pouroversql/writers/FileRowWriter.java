@@ -37,7 +37,7 @@ import java.util.Map;
  */
 public abstract class FileRowWriter extends AbstractRowWriter implements RowWriter {
 
-    private final Logger logger = LoggerFactory.getLogger(FileRowWriter.class);
+    private static final Logger logger = LoggerFactory.getLogger(FileRowWriter.class);
 
     static final String ENCODING = "UTF-8";
 

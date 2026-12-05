@@ -41,9 +41,9 @@ public abstract class AbstractSQLClient implements SQLClient {
         this.params = Objects.requireNonNull(params, "params");
     }
 
-    abstract protected DataSource initDataSource();
+    protected abstract DataSource initDataSource();
 
-    abstract protected String getDriverName();
+    protected abstract String getDriverName();
 
     @Override
     public DataSource dataSource() {
@@ -59,7 +59,7 @@ public abstract class AbstractSQLClient implements SQLClient {
         try {
             Class.forName(this.getDriverName());
         } catch (ClassNotFoundException | LinkageError e) {
-            logger.debug("JDBC driver class not found: " + this.getDriverName());
+            logger.debug("JDBC driver class not found: {}", getDriverName());
         }
     }
 
@@ -97,13 +97,10 @@ public abstract class AbstractSQLClient implements SQLClient {
         if (value == null) {
             return null;
         }
-        switch (value.trim().toLowerCase(Locale.ROOT)) {
-            case "true": case "t": case "yes": case "y": case "on": case "1":
-                return Boolean.TRUE;
-            case "false": case "f": case "no": case "n": case "off": case "0":
-                return Boolean.FALSE;
-            default:
-                return null;
-        }
+        return switch (value.trim().toLowerCase(Locale.ROOT)) {
+            case "true", "t", "yes", "y", "on", "1" -> Boolean.TRUE;
+            case "false", "f", "no", "n", "off", "0" -> Boolean.FALSE;
+            default -> null;
+        };
     }
 }
