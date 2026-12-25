@@ -28,7 +28,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.nio.file.Path;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -169,24 +168,21 @@ public final class Pourover {
     public RowStream stream(String sql, QueryOptions o) {
         Objects.requireNonNull(sql, "sql");
         Objects.requireNonNull(o, "o");
-        Connection connection = null;
+        ManagedConnection session = null;
         PreparedStatement statement = null;
-        boolean managedTransaction = false;
         try {
-            connection = dataSource.getConnection();
-            managedTransaction = beginReadOnlyTransaction(connection);
-            statement = prepare(connection, sql, o);
+            session = ManagedConnection.open(dataSource);
+            statement = session.prepare(sql, o);
             ResultSet resultSet = statement.executeQuery();
-            return new RowStream(connection, statement, resultSet, scrubber, o.logFrequency(), managedTransaction);
+            RowStream stream = new RowStream(session, statement, resultSet, scrubber, o.logFrequency());
+            session = null;
+            statement = null;
+            return stream;
         } catch (SQLException e) {
-            closeAfterFailure(e, statement);
-            endTransaction(connection, managedTransaction);
-            closeAfterFailure(e, connection);
+            ManagedConnection.closeAfterFailure(e, statement, session);
             throw QueryException.wrap(e, scrubber);
         } catch (RuntimeException | Error e) {
-            closeAfterFailure(e, statement);
-            endTransaction(connection, managedTransaction);
-            closeAfterFailure(e, connection);
+            ManagedConnection.closeAfterFailure(e, statement, session);
             throw e;
         }
     }
@@ -254,102 +250,22 @@ public final class Pourover {
     private long run(String sql, QueryOptions o, FormatOptions fo, RowWriter writer) {
         Objects.requireNonNull(sql, "sql");
         Objects.requireNonNull(o, "o");
-        try (Connection connection = dataSource.getConnection()) {
-            boolean managedTransaction = beginReadOnlyTransaction(connection);
-            try (PreparedStatement statement = prepare(connection, sql, o);
-                 ResultSet resultSet = statement.executeQuery()) {
-                ResultSets.RowMapping mapping = new ResultSets.RowMapping(resultSet, fo);
-                writer.begin(mapping.outputKeys());
-                long count = 0;
-                while (resultSet.next()) {
-                    writer.writeRow(mapping.mapCurrentRow());
-                    count++;
-                    if (count % o.logFrequency() == 0) {
-                        logger.info("Handled {} rows...", count);
-                    }
+        try (ManagedConnection session = ManagedConnection.open(dataSource);
+             PreparedStatement statement = session.prepare(sql, o);
+             ResultSet resultSet = statement.executeQuery()) {
+            ResultSets.RowMapping mapping = new ResultSets.RowMapping(resultSet, fo);
+            writer.begin(mapping.outputKeys());
+            long count = 0;
+            while (resultSet.next()) {
+                writer.writeRow(mapping.mapCurrentRow());
+                count++;
+                if (count % o.logFrequency() == 0) {
+                    logger.info("Handled {} rows...", count);
                 }
-                return count;
-            } finally {
-                // After the statement and result set are closed, before the connection is returned.
-                endTransaction(connection, managedTransaction);
             }
+            return count;
         } catch (SQLException e) {
             throw QueryException.wrap(e, scrubber);
-        }
-    }
-
-    /**
-     * Turns autocommit off so drivers honor fetchSize with a cursor (PostgreSQL ignores it in
-     * autocommit mode and loads the whole result into memory), but only when the connection
-     * arrived with autocommit on. A connection already in a transaction belongs to the caller
-     * (for example a transaction-aware or single-connection DataSource) and is left untouched.
-     * A driver that refuses to turn autocommit off (Informix databases without logging) runs the
-     * query in autocommit mode.
-     * @return true when this call turned autocommit off and must roll back and restore it
-     */
-    private static boolean beginReadOnlyTransaction(Connection connection) throws SQLException {
-        if (!connection.getAutoCommit()) {
-            return false;
-        }
-        try {
-            connection.setAutoCommit(false);
-            return true;
-        } catch (SQLException e) {
-            logger.debug("Driver rejected autocommit off (SQLState {}); running in autocommit mode", e.getSQLState());
-            return false;
-        }
-    }
-
-    /**
-     * When {@code managed}, rolls back the read-only transaction and turns autocommit back on so a
-     * pooled connection is returned as it was lent; otherwise does nothing. The restore runs even
-     * if the rollback fails. Failures are logged, not thrown, so they never mask the query outcome.
-     * @param connection the connection
-     * @param managed the result of {@link #beginReadOnlyTransaction(Connection)}
-     */
-    static void endTransaction(Connection connection, boolean managed) {
-        if (!managed) {
-            return;
-        }
-        try {
-            connection.rollback();
-        } catch (SQLException e) {
-            logger.debug("Could not roll back the read-only transaction (SQLState {})", e.getSQLState());
-        }
-        try {
-            connection.setAutoCommit(true);
-        } catch (SQLException e) {
-            logger.debug("Could not restore autocommit (SQLState {})", e.getSQLState());
-        }
-    }
-
-    private static PreparedStatement prepare(Connection connection, String sql, QueryOptions o) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
-        try {
-            statement.setFetchSize(o.fetchSize());
-            if (o.timeoutSeconds() != null) {
-                statement.setQueryTimeout(o.timeoutSeconds());
-            }
-            if (o.maxRows() != null) {
-                statement.setMaxRows(o.maxRows());
-            }
-            return statement;
-        } catch (SQLException | RuntimeException e) {
-            closeAfterFailure(e, statement);
-            throw e;
-        }
-    }
-
-    private static void closeAfterFailure(Throwable failure, AutoCloseable... resources) {
-        for (AutoCloseable resource : resources) {
-            if (resource == null) {
-                continue;
-            }
-            try {
-                resource.close();
-            } catch (Exception e) {
-                failure.addSuppressed(e);
-            }
         }
     }
 

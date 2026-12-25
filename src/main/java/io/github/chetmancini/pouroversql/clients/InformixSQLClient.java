@@ -25,16 +25,12 @@ import javax.sql.DataSource;
  */
 public class InformixSQLClient extends AbstractSQLClient {
 
-    private static final int DEFAULT_PORT = 1526;
-
-    private static final String DEFAULT_HOST = "localhost";
-
     /**
      * Constructor
      * @param params connection settings.
      */
     public InformixSQLClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.INFORMIX);
     }
 
     @Override
@@ -43,13 +39,8 @@ public class InformixSQLClient extends AbstractSQLClient {
         ifxDataSource.setDatabaseName(this.params.database());
         ifxDataSource.setUser(this.params.user());
         ifxDataSource.setPassword(this.params.password());
-        ifxDataSource.setIfxIFXHOST(this.host(DEFAULT_HOST));
-        ifxDataSource.setPortNumber(this.port(DEFAULT_PORT));
+        ifxDataSource.setIfxIFXHOST(this.host());
+        ifxDataSource.setPortNumber(this.port());
         return ifxDataSource;
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "com.informix.jdbc.IfxDriver";
     }
 }

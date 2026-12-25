@@ -136,6 +136,13 @@ class PlaygroundTest {
     }
 
     @Test
+    void unknownKeyCaseIsRejectedWith400() throws Exception {
+        HttpResponse<String> response = post("SELECT 1 AS \"A\"", "bogus", "application/json", null);
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(json(response).get("error").getAsString()).contains("keyCase");
+    }
+
+    @Test
     void resultsAreTruncatedAtTheRowCap() throws Exception {
         JsonObject body = json(post("SELECT X FROM SYSTEM_RANGE(1, 5000)"));
         assertThat(body.get("rowCount").getAsInt()).isEqualTo(Playground.MAX_ROWS);

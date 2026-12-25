@@ -29,30 +29,22 @@ import javax.sql.DataSource;
  */
 public class MySQLClient extends AbstractSQLClient {
 
-    private static final int DEFAULT_PORT = 3306;
-    private static final String DEFAULT_HOST = "localhost";
-
     /**
      * Constructor
      * @param params the parameters to use for the connection.
      */
     public MySQLClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.MYSQL);
     }
 
     @Override
     protected DataSource initDataSource() {
         MysqlDataSource ds = new MysqlDataSource();
         ds.setUser(this.params.user());
-        ds.setServerName(this.host(DEFAULT_HOST));
-        ds.setPort(this.port(DEFAULT_PORT));
+        ds.setServerName(this.host());
+        ds.setPort(this.port());
         ds.setPassword(this.params.password());
         ds.setDatabaseName(this.params.database());
         return ds;
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "com.mysql.cj.jdbc.Driver";
     }
 }

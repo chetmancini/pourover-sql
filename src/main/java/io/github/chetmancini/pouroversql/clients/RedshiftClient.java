@@ -25,30 +25,22 @@ import io.github.chetmancini.pouroversql.ConnectionParams;
  */
 public class RedshiftClient extends AbstractSQLClient {
 
-    private static final String DEFAULT_HOST = "localhost";
-    private static final int DEFAULT_PORT = 5439;
-
     /**
      * Constructor
      * @param params connection settings.
      */
     public RedshiftClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.REDSHIFT);
     }
 
     private String getRedshiftURL() {
         return String.format("jdbc:redshift://%s:%s/%s",
-                this.host(DEFAULT_HOST), this.port(DEFAULT_PORT), this.params.database()
+                this.host(), this.port(), this.params.database()
         );
     }
 
     @Override
     public javax.sql.DataSource initDataSource() {
         return new DriverManagerDataSource(this.getRedshiftURL(), this.driverProperties());
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "com.amazon.redshift.Driver";
     }
 }

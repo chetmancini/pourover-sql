@@ -240,14 +240,20 @@ public final class Playground {
             }
             String sql;
             KeyCase keyCase;
+            String keyCaseName;
             try {
                 JsonObject json = GSON.fromJson(new String(body, StandardCharsets.UTF_8), JsonObject.class);
                 sql = json.get("sql").getAsString();
-                keyCase = json.has("keyCase") && !json.get("keyCase").isJsonNull()
-                        ? KeyCase.fromName(json.get("keyCase").getAsString()) : KeyCase.DEFAULT;
+                keyCaseName = json.has("keyCase") && !json.get("keyCase").isJsonNull()
+                        ? json.get("keyCase").getAsString() : null;
+                keyCase = keyCaseName == null ? KeyCase.DEFAULT : KeyCase.fromName(keyCaseName);
             } catch (JsonParseException | NullPointerException | ClassCastException | IllegalStateException
                      | UnsupportedOperationException e) {
                 sendError(exchange, 400, "Send JSON like {\"sql\": \"SELECT ...\", \"keyCase\": \"default\"}.");
+                return;
+            }
+            if (keyCaseName != null && keyCase == KeyCase.DEFAULT && !keyCaseName.equalsIgnoreCase("default")) {
+                sendError(exchange, 400, "keyCase must be one of: default, camel, snake, kebab, lower.");
                 return;
             }
             String rejection = SqlGuard.check(sql);

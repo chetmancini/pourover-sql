@@ -39,13 +39,6 @@ public interface RowWriter extends AutoCloseable {
     void writeRow(Map<String, Object> row);
 
     /**
-     * Write a set of rows out.
-     * @param rows List of all the rows to write.
-     * @return the number of rows written.
-     */
-    int writeRows(List<Map<String, Object>> rows);
-
-    /**
      * Should be called after all rows written.
      * Hook to perform all cleanup on the writer.
      */

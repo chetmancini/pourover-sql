@@ -17,12 +17,13 @@ package io.github.chetmancini.pouroversql;
 
 import org.junit.jupiter.api.Test;
 
+import javax.sql.DataSource;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -131,22 +132,33 @@ class RowStreamTest {
                         }
                         default -> throw new UnsupportedOperationException(method.getName());
                     });
-            Statement statement = proxy(Statement.class, (p, method, args) -> {
-                if (method.getName().equals("close")) {
-                    closeEvents.add("statement.close");
-                    return null;
+            PreparedStatement statement = proxy(PreparedStatement.class, (p, method, args) ->
+                    switch (method.getName()) {
+                        case "setFetchSize" -> null;
+                        case "executeQuery" -> resultSet;
+                        case "close" -> {
+                            closeEvents.add("statement.close");
+                            yield null;
+                        }
+                        default -> throw new UnsupportedOperationException(method.getName());
+                    });
+            Connection connection = proxy(Connection.class, (p, method, args) ->
+                    switch (method.getName()) {
+                        case "getAutoCommit" -> false;
+                        case "prepareStatement" -> statement;
+                        case "close" -> {
+                            closeEvents.add("connection.close");
+                            yield null;
+                        }
+                        default -> throw new UnsupportedOperationException(method.getName());
+                    });
+            DataSource dataSource = proxy(DataSource.class, (p, method, args) -> {
+                if (method.getName().equals("getConnection")) {
+                    return connection;
                 }
                 throw new UnsupportedOperationException(method.getName());
             });
-            Connection connection = proxy(Connection.class, (p, method, args) -> {
-                if (method.getName().equals("close")) {
-                    closeEvents.add("connection.close");
-                    return null;
-                }
-                throw new UnsupportedOperationException(method.getName());
-            });
-            this.stream = new RowStream(
-                    connection, statement, resultSet, CredentialScrubber.empty(), 100_000, false);
+            this.stream = Pourover.of(dataSource).stream("SELECT n");
         }
     }
 

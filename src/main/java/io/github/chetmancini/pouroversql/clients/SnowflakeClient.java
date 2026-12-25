@@ -31,14 +31,12 @@ import java.util.Properties;
  */
 public class SnowflakeClient extends AbstractSQLClient {
 
-    private static final String DEFAULT_HOST = "localhost";
-
     /**
      * Constructor
      * @param params connection settings.
      */
     public SnowflakeClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.SNOWFLAKE);
     }
 
     @Override
@@ -47,13 +45,8 @@ public class SnowflakeClient extends AbstractSQLClient {
         if (this.params.database() != null) {
             props.setProperty("db", this.params.database());
         }
-        String host = this.host(DEFAULT_HOST);
+        String host = this.host();
         String port = this.params.port() != null ? ":" + this.params.port() : "";
         return new DriverManagerDataSource("jdbc:snowflake://" + host + port, props);
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "net.snowflake.client.jdbc.SnowflakeDriver";
     }
 }

@@ -19,7 +19,6 @@ import io.github.chetmancini.pouroversql.util.ResultSets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -50,12 +49,11 @@ public final class RowStream implements AutoCloseable {
 
     private static final Logger logger = LoggerFactory.getLogger(RowStream.class);
 
-    private final Connection connection;
+    private final ManagedConnection session;
     private final Statement statement;
     private final ResultSet resultSet;
     private final CredentialScrubber scrubber;
     private final int logFrequency;
-    private final boolean managedTransaction;
 
     private ResultSets.RowMapping mapping;
     private boolean rowsCalled;
@@ -63,14 +61,13 @@ public final class RowStream implements AutoCloseable {
     private boolean closed;
     private long count;
 
-    RowStream(Connection connection, Statement statement, ResultSet resultSet, CredentialScrubber scrubber,
-              int logFrequency, boolean managedTransaction) {
-        this.connection = connection;
+    RowStream(ManagedConnection session, Statement statement, ResultSet resultSet, CredentialScrubber scrubber,
+              int logFrequency) {
+        this.session = session;
         this.statement = statement;
         this.resultSet = resultSet;
         this.scrubber = scrubber;
         this.logFrequency = logFrequency;
-        this.managedTransaction = managedTransaction;
     }
 
     /**
@@ -148,24 +145,10 @@ public final class RowStream implements AutoCloseable {
             return;
         }
         closed = true;
-        SQLException failure = null;
-        for (AutoCloseable resource : new AutoCloseable[] {resultSet, statement, connection}) {
-            try {
-                if (resource == connection) {
-                    Pourover.endTransaction(connection, managedTransaction);
-                }
-                resource.close();
-            } catch (Exception e) {
-                SQLException sqlException = e instanceof SQLException s ? s : new SQLException(e);
-                if (failure == null) {
-                    failure = sqlException;
-                } else {
-                    failure.addSuppressed(sqlException);
-                }
-            }
-        }
-        if (failure != null) {
-            throw QueryException.wrap(failure, scrubber);
+        try {
+            session.closeResources(resultSet, statement);
+        } catch (SQLException e) {
+            throw QueryException.wrap(e, scrubber);
         }
     }
 }

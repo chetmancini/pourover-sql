@@ -17,33 +17,28 @@ package io.github.chetmancini.pouroversql.writers;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CallbackRowWriterTest {
     @Test
     public void writeQuery() throws Exception {
-        Map<String, Object> test1 = new HashMap<>();
+        Map<String, Object> test1 = new LinkedHashMap<>();
         test1.put("a", "abc");
         test1.put("b", 1);
-        Map<String, Object> test2 = new HashMap<>();
+        Map<String, Object> test2 = new LinkedHashMap<>();
         test2.put("a", "jkl");
         test2.put("b", 2);
 
-        AtomicInteger invocationCount = new AtomicInteger();
-
-        Consumer<Map<String, Object>> callback = row -> invocationCount.incrementAndGet();
-
-        List<Map<String, Object>> input = Arrays.asList(test1, test2);
-        CallbackRowWriter subject = new CallbackRowWriter(callback);
-        int lines = subject.writeRows(input);
-        assertEquals(2, invocationCount.get());
-        assertEquals(2, lines);
+        List<Map<String, Object>> seen = new ArrayList<>();
+        CallbackRowWriter subject = new CallbackRowWriter(seen::add);
+        subject.writeRow(test1);
+        subject.writeRow(test2);
+        subject.close();
+        assertEquals(List.of(test1, test2), seen);
     }
 }

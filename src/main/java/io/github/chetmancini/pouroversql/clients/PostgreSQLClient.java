@@ -29,25 +29,22 @@ import javax.sql.DataSource;
  */
 public class PostgreSQLClient extends AbstractSQLClient {
 
-    private static final int DEFAULT_PORT = 5432;
-    private static final String DEFAULT_HOST = "localhost";
-
     /**
      * Constructor
      * @param params connection settings.
      */
     public PostgreSQLClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.POSTGRESQL);
     }
 
     @Override
     public DataSource initDataSource() {
         PGSimpleDataSource ds = new PGSimpleDataSource();
         ds.setUser(this.params.user());
-        ds.setServerNames(new String[] {this.host(DEFAULT_HOST)});
+        ds.setServerNames(new String[] {this.host()});
         ds.setPassword(this.params.password());
         ds.setDatabaseName(this.params.database());
-        ds.setPortNumbers(new int[] {this.port(DEFAULT_PORT)});
+        ds.setPortNumbers(new int[] {this.port()});
         Boolean readOnly = this.booleanProperty("readOnly");
         ds.setReadOnly(readOnly == null || readOnly);
 
@@ -60,11 +57,6 @@ public class PostgreSQLClient extends AbstractSQLClient {
         this.applyStringProperty("sslPassword", ds::setSslPassword);
         this.applyStringProperty("sslRootCert", ds::setSslRootCert);
         return ds;
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "org.postgresql.Driver";
     }
 
 }

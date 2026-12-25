@@ -27,15 +27,12 @@ import javax.sql.DataSource;
  */
 public class SQLServerClient extends AbstractSQLClient {
 
-    private static final int DEFAULT_PORT = 1433;
-    private static final String DEFAULT_HOST = "localhost";
-
     /**
      * Constructor
      * @param params connection settings.
      */
     public SQLServerClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.SQLSERVER);
     }
 
     private boolean flag(String key) {
@@ -48,8 +45,8 @@ public class SQLServerClient extends AbstractSQLClient {
         SQLServerDataSource ds = new SQLServerDataSource();
         ds.setUser(this.params.user());
         ds.setPassword(this.params.password());
-        ds.setServerName(this.host(DEFAULT_HOST));
-        ds.setPortNumber(this.port(DEFAULT_PORT));
+        ds.setServerName(this.host());
+        ds.setPortNumber(this.port());
         ds.setDatabaseName(this.params.database());
 
         Boolean encrypt = this.booleanProperty("encrypt");
@@ -69,11 +66,6 @@ public class SQLServerClient extends AbstractSQLClient {
         this.applyBooleanProperty("integratedSecurity", ds::setIntegratedSecurity);
         this.applyStringProperty("hostNameInCertificate", ds::setHostNameInCertificate);
         return ds;
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "com.microsoft.sqlserver.jdbc.SQLServerDriver";
     }
 
 }

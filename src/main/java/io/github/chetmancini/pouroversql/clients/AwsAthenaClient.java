@@ -38,16 +38,11 @@ public class AwsAthenaClient extends AbstractSQLClient {
      * @param params the params for the connection; host is the JDBC URL.
      */
     public AwsAthenaClient(ConnectionParams params) {
-        super(params);
+        super(params, SqlEngine.ATHENA);
     }
 
     @Override
     protected DataSource initDataSource() {
         return new DriverManagerDataSource(this.params.host(), this.driverProperties());
-    }
-
-    @Override
-    protected String getDriverName() {
-        return "com.amazon.athena.jdbc.AthenaDriver";
     }
 }

@@ -37,18 +37,10 @@ public class CSVRowWriter extends FileRowWriter {
     private boolean shouldWriteHeaders = true;
 
     /**
-     * Constructor using default delimiter.
+     * Constructor using default delimiter and headers.
      */
     public CSVRowWriter() {
-        this.delimiter = ",";
-    }
-
-    /**
-     * Constructor with custom delimiter.
-     * @param delimiter the delimiter to separate the columns.
-     */
-    public CSVRowWriter(CharSequence delimiter) {
-        this.delimiter = delimiter;
+        this(",", true);
     }
 
     /**
@@ -64,12 +56,15 @@ public class CSVRowWriter extends FileRowWriter {
 
     @Override
     protected void postCloseHook() {
-        this.headersWritten = false;
-        this.orderedKeys = null;
+        this.reset();
     }
 
     @Override
     protected void postOpenHook() {
+        this.reset();
+    }
+
+    private void reset() {
         this.headersWritten = false;
         this.orderedKeys = null;
     }

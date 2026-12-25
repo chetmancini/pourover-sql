@@ -18,33 +18,33 @@ package io.github.chetmancini.pouroversql.writers;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
-import java.util.*;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class JsonLRowWriterTest {
 
     @Test
     public void writeQuery() throws Exception {
-
-        Map<String, Object> test1 = new HashMap<>();
+        Map<String, Object> test1 = new LinkedHashMap<>();
         test1.put("a", "abc");
         test1.put("b", 1);
-        Map<String, Object> test2 = new HashMap<>();
+        Map<String, Object> test2 = new LinkedHashMap<>();
         test2.put("a", "jkl");
         test2.put("b", 2);
 
-        List<Map<String, Object>> input = Arrays.asList(test1, test2);
         FileRowWriter subject = new JsonLRowWriter();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         subject.open(baos);
 
-        int lines = subject.writeRows(input);
+        subject.writeRow(test1);
+        subject.writeRow(test2);
         subject.close();
         assertEquals(
                 "{\"a\":\"abc\",\"b\":1}\n{\"a\":\"jkl\",\"b\":2}\n",
-                baos.toString(JsonLRowWriter.ENCODING)
+                baos.toString(StandardCharsets.UTF_8)
         );
-        assertEquals(2, lines);
     }
 }

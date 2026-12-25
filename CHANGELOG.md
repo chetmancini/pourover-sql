@@ -6,8 +6,7 @@
 
 - `Pourover`, a single entry point with `list`, `forEach`, `stream` and `writeTo`, plus the `ConnectionParams`, `QueryOptions`, `FormatOptions`, `KeyCase`, `OutputFormat`, `QueryException`, `RowStream` and `RowFormatter` types.
 - `--help` and `--version` on the command line, and the exit codes `0`, `1` and `2`. The other flags existed in 0.x.
-- `RowWriter.begin(List<String>)`, a default no-op method called with the column keys before the first row (`CSVRowWriter` uses it to write the header, including for empty results). Custom `RowWriter` implementations compile unchanged and can override it.
-- `ResultSets.columnLabels(ResultSet)` is public.
+- `RowWriter.begin(List<String>)`, a default no-op method called with the column keys before the first row (`CSVRowWriter` uses it to write the header, including for empty results). Custom `RowWriter` implementations implement `begin`, `writeRow` and `close`.
 - A browser playground on in-memory H2 (`./gradlew :demo:run`) and runnable examples in `examples/`.
 - Unit tests on H2 and an opt-in end-to-end suite for PostgreSQL and MySQL in Testcontainers (`./gradlew e2eTest`).
 - A test that fails when the README snippets drift from the compiled examples.
@@ -25,7 +24,7 @@
 
 ### Removed
 
-- `SQLExtractor` (no deprecated shim), `SQLParams` and its engine subclasses, `QueryParams`, `FormattingParams`, `KeyCaseFormat`, `FileOutputFormat`, `RowHandler`, `PrettyPrintingWriter`, `TextFormat.parseInteger` and `FileRowWriter.openStdOut` (unused).
+- `SQLExtractor` (no deprecated shim), `SQLParams` and its engine subclasses, `QueryParams`, `FormattingParams`, `KeyCaseFormat`, `FileOutputFormat`, `RowHandler`, `PrettyPrintingWriter`, `TextFormat.parseInteger`, `FileRowWriter.openStdOut`, `FileRowWriter.open(String)`, `FileRowWriter.open(File)`, `AbstractRowWriter`, `RowWriter.writeRows`, `CSVRowWriter(CharSequence)` and `ResultSets.columnLabels`.
 - commons-cli, Guava, commons-collections, commons-text and commons-dbutils.
 - The bundled third-party Athena driver artifact (`com.syncron.amazonaws:simba-athena-jdbc-driver`); supply it yourself (see `docs/drivers.md`).
 
@@ -37,6 +36,7 @@
 - File output no longer silently succeeds when the underlying writer fails during a row write or only while closing; these failures now propagate as `UncheckedIOException`, and post-close hooks run only after a successful close.
 - Credential redaction now covers recognized custom-property values and credentials embedded in full JDBC URLs, in addition to the main password. `QueryException` sanitizes nested cause, next-exception and suppressed diagnostics with cycle-safe iterative traversal, preserving SQL state, vendor codes, stack traces, shared diagnostics and SQL next-exception cycles; unsafe cause or suppressed back edges on generic copies are terminated. `DriverManagerDataSource.toString()` no longer includes the credential-bearing JDBC URL.
 - `--maxrows` was ignored because the option was read under the wrong key; it now limits rows.
+- Playground requests with an unknown `keyCase` now return `400` instead of silently using `default`.
 - `QueryParams(fetchSize, maxRows, timeout)` left the log frequency null because of an inverted null check.
 - The CLI failed with a `NullPointerException` when there was no password and no console; it now exits `2` with a message.
 - Query errors were logged and swallowed (`null` or `-1` returned); they now throw.

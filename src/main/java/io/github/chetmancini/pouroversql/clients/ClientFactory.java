@@ -56,21 +56,9 @@ public final class ClientFactory {
     }
 
     private static void requireDriver(SqlEngine engine) {
-        switch (engine) {
-            case ATHENA -> requireDriver("com.amazon.athena.jdbc.AthenaDriver", "Athena",
-                    "the official AWS Athena JDBC driver (downloaded from AWS, not on Maven Central)");
-            case SQLSERVER -> requireDriver("com.microsoft.sqlserver.jdbc.SQLServerDriver", "SQL Server",
-                    "com.microsoft.sqlserver:mssql-jdbc");
-            case MYSQL -> requireDriver("com.mysql.cj.jdbc.Driver", "MySQL", "com.mysql:mysql-connector-j");
-            case POSTGRESQL -> requireDriver("org.postgresql.Driver", "PostgreSQL", "org.postgresql:postgresql");
-            case REDSHIFT -> requireDriver("com.amazon.redshift.Driver", "Redshift",
-                    "com.amazon.redshift:redshift-jdbc42");
-            case INFORMIX -> requireDriver("com.informix.jdbc.IfxDriver", "Informix", "com.ibm.informix:jdbc");
-            case SNOWFLAKE -> requireDriver("net.snowflake.client.jdbc.SnowflakeDriver", "Snowflake",
-                    "net.snowflake:snowflake-jdbc");
-            case ORACLE, BIGQUERY -> {
-                // No built-in client; makeSQLClient reports that.
-            }
+        EngineDrivers.DriverInfo driver = EngineDrivers.forEngine(engine);
+        if (driver != null) {
+            requireDriver(driver.driverClass(), driver.displayName(), driver.artifact());
         }
     }
 

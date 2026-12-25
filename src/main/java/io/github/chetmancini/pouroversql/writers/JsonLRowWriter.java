@@ -27,13 +27,6 @@ import java.util.Map;
 public class JsonLRowWriter extends FileRowWriter {
 
     /**
-     * Base Constructor
-     * Requires open() be called after.
-     */
-    public JsonLRowWriter() {
-    }
-
-    /**
      * Write a row represented as a Map to the printwriter as Json.
      * @param row the row data to write out.
      */

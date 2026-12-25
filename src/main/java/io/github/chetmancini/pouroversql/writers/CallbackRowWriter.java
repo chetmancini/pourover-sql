@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 /**
  * A RowWriter that 'writes' rows by passing each one to a consumer instead of a file like output.
  */
-public class CallbackRowWriter extends AbstractRowWriter implements RowWriter {
+public class CallbackRowWriter implements RowWriter {
 
     private final Consumer<Map<String, Object>> callback;
 

@@ -34,20 +34,21 @@ public abstract class AbstractSQLClient implements SQLClient {
 
     protected final ConnectionParams params;
     private final Properties properties;
+    private final EngineDrivers.DriverInfo driver;
 
     /**
      * Constructor
      * @param params connection settings.
+     * @param engine the built-in engine whose driver and defaults this client uses
      */
-    AbstractSQLClient(ConnectionParams params) {
+    AbstractSQLClient(ConnectionParams params, SqlEngine engine) {
         this.params = Objects.requireNonNull(params, "params");
+        this.driver = Objects.requireNonNull(EngineDrivers.forEngine(Objects.requireNonNull(engine, "engine")), "driver");
         // properties() returns a fresh copy owned by this client; read it repeatedly without recopying.
         this.properties = params.properties();
     }
 
     protected abstract DataSource initDataSource();
-
-    protected abstract String getDriverName();
 
     @Override
     public DataSource dataSource() {
@@ -61,18 +62,18 @@ public abstract class AbstractSQLClient implements SQLClient {
      */
     private void loadDriver() {
         try {
-            Class.forName(this.getDriverName());
+            Class.forName(this.driver.driverClass());
         } catch (ClassNotFoundException | LinkageError e) {
-            logger.debug("JDBC driver class not found: {}", getDriverName());
+            logger.debug("JDBC driver class not found: {}", this.driver.driverClass());
         }
     }
 
-    protected String host(String defaultHost) {
-        return params.host() != null ? params.host() : defaultHost;
+    protected String host() {
+        return params.host() != null ? params.host() : this.driver.defaultHost();
     }
 
-    protected int port(int defaultPort) {
-        return params.port() != null ? params.port() : defaultPort;
+    protected int port() {
+        return params.port() != null ? params.port() : this.driver.defaultPort();
     }
 
     protected String stringProperty(String key) {

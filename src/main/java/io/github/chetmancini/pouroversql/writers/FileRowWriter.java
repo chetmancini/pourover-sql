@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -35,11 +34,9 @@ import java.util.Map;
  * class throw {@link UncheckedIOException} on underlying write, flush and close failures rather
  * than silently recording them.
  */
-public abstract class FileRowWriter extends AbstractRowWriter implements RowWriter {
+public abstract class FileRowWriter implements RowWriter {
 
     private static final Logger logger = LoggerFactory.getLogger(FileRowWriter.class);
-
-    static final String ENCODING = "UTF-8";
 
     protected PrintWriter writer = null;
 
@@ -49,22 +46,6 @@ public abstract class FileRowWriter extends AbstractRowWriter implements RowWrit
      * @throws UncheckedIOException if the output cannot be written.
      */
     public abstract void writeRow(Map<String, Object> row);
-
-    /**
-     * Convenience method.
-     * @param outputFilename the file name to write to.
-     */
-    public void open(String outputFilename) {
-        this.open(Path.of(outputFilename));
-    }
-
-    /**
-     * Open an output file for writing.
-     * @param outputFile the output file to open.
-     */
-    public void open(File outputFile) {
-        this.open(outputFile.toPath());
-    }
 
     /**
      * Open an output file for writing, creating or truncating it.
