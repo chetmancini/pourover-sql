@@ -28,10 +28,8 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Spec;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -82,7 +80,7 @@ public class PouroverCommand implements Callable<Integer> {
     @Option(names = {"-d", "--database"}, description = "Database.")
     String database;
 
-    @Option(names = {"-t", "--type"}, description = "Driver type (SQLServer | MySQL | Postgres ...). Default: " + DEFAULT_ENGINE + ".")
+    @Option(names = {"-t", "--type"}, description = "Engine type (postgres, mysql, sqlserver, snowflake, redshift, informix, athena). Default: " + DEFAULT_ENGINE + ".")
     String type;
 
     @Option(names = {"-s", "--sql"}, description = "SQL file to read. Reads stdin when absent.")
@@ -91,7 +89,7 @@ public class PouroverCommand implements Callable<Integer> {
     @Option(names = {"--dry", "-dry"}, description = "Dry run: print the parameters and exit.")
     boolean dry;
 
-    @Option(names = {"--format", "-format"}, defaultValue = "json", description = "Output format (JSON | CSV). Default: ${DEFAULT-VALUE}.")
+    @Option(names = {"--format", "-format"}, defaultValue = "json", description = "Output format (json/jsonl or csv). Default: ${DEFAULT-VALUE}.")
     String format;
 
     @Option(names = {"-f", "--file"}, defaultValue = DEFAULT_OUTPUT_FILENAME, description = "File to write to. Default: ${DEFAULT-VALUE}.")
@@ -164,7 +162,7 @@ public class PouroverCommand implements Callable<Integer> {
         try {
             outputFormat = OutputFormat.fromName(format);
         } catch (IllegalArgumentException e) {
-            return usageError(err, "Unknown --format: " + format + " (expected JSON or CSV)");
+            return usageError(err, "Unknown --format: " + format + " (expected JSON, JSONL or CSV)");
         }
         if (keyCase != null && !isKnownCase(keyCase)) {
             return usageError(err, "Unknown --case: " + keyCase + " (expected DEFAULT, Snake or Camel)");
@@ -243,13 +241,7 @@ public class PouroverCommand implements Callable<Integer> {
     }
 
     private String readStdin() throws IOException {
-        StringBuilder sb = new StringBuilder();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(stdin, StandardCharsets.UTF_8));
-        String line;
-        while ((line = reader.readLine()) != null) {
-            sb.append(line).append(System.lineSeparator());
-        }
-        return sb.toString();
+        return new String(stdin.readAllBytes(), StandardCharsets.UTF_8);
     }
 
     private static char[] readPasswordFromConsole() {

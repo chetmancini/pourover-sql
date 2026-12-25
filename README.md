@@ -130,7 +130,7 @@ Generate the Javadoc with `./gradlew javadoc`; it lands in `build/docs/javadoc`.
 
 ## Supported engines
 
-| Engine | `--type` values | JDBC driver | End-to-end tested |
+| Engine | `--type` values | In CLI jar | End-to-end tested |
 |---|---|---|---|
 | PostgreSQL | `postgresql`, `postgres` | bundled | yes |
 | MySQL / MariaDB | `mysql`, `mariadb` | bundled | yes |
@@ -159,7 +159,7 @@ java -jar pourover-sql-<version>-all.jar [options]
 | `-t`, `--type` | `SQLSERVER` | Engine, from the table above. |
 | `-s`, `--sql` | stdin | Path of the file holding the SQL. Reads standard input when absent. |
 | `-f`, `--file` | `query_result.json` | Output file. |
-| `--format`, `-format` | `json` | `json` (one JSON object per line) or `csv`. |
+| `--format`, `-format` | `json` | `json` or `jsonl` (one JSON object per line), or `csv`. |
 | `-c`, `--case` | `DEFAULT` | Key case: `DEFAULT` (column labels as returned), `snake` or `camel`. |
 | `--fetchsize`, `-fetchsize` | `10000` | JDBC fetch size. Must be greater than zero. |
 | `--maxrows`, `-maxrows` | no limit | Maximum rows to write. Must be greater than zero. |

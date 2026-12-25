@@ -114,12 +114,14 @@ try (RowStream stream = db.stream("SELECT * FROM big_table")) {
 - Exit codes: `0` success, `1` query or output failure, or any other runtime error while running the query (for example a key-case collision), `2` usage error (bad or unknown option values, `--timeout`/`--fetchsize`/`--maxrows` of zero or less, an unknown `--type`, `--format` or `--case`, or no password available). Errors are one line on stderr, never the password or a stack trace.
 - With no `EXTRACT_DB_PASSWORD` and no console the CLI now exits `2` with a clear message; before, it failed with a `NullPointerException`.
 - `--maxrows` now limits rows; before, the option was read under the wrong key and ignored.
+- SQL read from stdin is taken verbatim as UTF-8, so line endings in SQL text are preserved.
 - Logging: the CLI no longer forces slf4j-simple to TRACE; it uses the slf4j-simple defaults (override with `-Dorg.slf4j.simpleLogger.defaultLogLevel=...`).
 - `--dry` prints the connection parameters (main password, recognized custom-property credentials and full-JDBC-URL credential values redacted), query options and format options to stdout, then exits `0`. It never prompts for a password: it shows `password=[REDACTED]` when `EXTRACT_DB_PASSWORD` is set and `password=null` otherwise.
 
 ### Build
 
-- Gradle 9.9.3, a Java 25 toolchain, and current dependency releases (PostgreSQL 42.7.15, SQL Server 13.6.3.jre11) across the library, playground and examples. H2-backed tests (see Changed for the rest). The CLI is built on picocli instead of commons-cli. `slf4j-simple` is now only on the CLI runtime classpath.
+- Gradle 9.9.4 with the configuration cache and parallel execution enabled, a Java 25 toolchain, and current dependency releases (PostgreSQL 42.7.15, MySQL 26.10.0, SQL Server 13.6.3.jre11, Snowflake 4.4.2, Redshift 2.3.1, Informix 15.0.1.4, H2 2.6.260) across the library, playground and examples. H2-backed tests (see Changed for the rest). The CLI is built on picocli instead of commons-cli. `slf4j-simple` is now only on the CLI runtime classpath.
+- All modules compile with `-Xlint:all` and `-Werror`; archives are reproducible, and the library jar declares `Automatic-Module-Name` `io.github.chetmancini.pouroversql`.
 
 ### Known limitations
 

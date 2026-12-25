@@ -33,7 +33,7 @@ public class InformixSQLClient extends AbstractSQLClient {
      * Constructor
      * @param params connection settings.
      */
-    InformixSQLClient(ConnectionParams params) {
+    public InformixSQLClient(ConnectionParams params) {
         super(params);
     }
 

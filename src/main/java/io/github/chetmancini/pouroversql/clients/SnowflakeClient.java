@@ -24,7 +24,7 @@ import java.util.Properties;
  * Provide facilities for querying Snowflake. Custom properties (for example
  * {@code warehouse}, {@code role}, {@code schema}) are passed to the driver.
  *
- * This client is in DEVELOPMENT and has not yet been tested in production.
+ * Connection setup is unit-tested; it has not been exercised against a live Snowflake account.
  *
  * @author  Chet Mancini
  * @since   2019-03-31
@@ -37,7 +37,7 @@ public class SnowflakeClient extends AbstractSQLClient {
      * Constructor
      * @param params connection settings.
      */
-    SnowflakeClient(ConnectionParams params) {
+    public SnowflakeClient(ConnectionParams params) {
         super(params);
     }
 

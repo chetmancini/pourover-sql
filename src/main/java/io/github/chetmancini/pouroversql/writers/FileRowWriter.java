@@ -78,7 +78,7 @@ public abstract class FileRowWriter extends AbstractRowWriter implements RowWrit
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot open " + outputFile + " for writing", e);
         }
-        logger.info("Opening file: " + outputFile.getFileName());
+        logger.info("Opening file: {}", outputFile.getFileName());
         this.postOpenHook();
     }
 

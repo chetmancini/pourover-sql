@@ -22,6 +22,7 @@ import javax.sql.DataSource;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.function.Consumer;
 
 /**
  * Subclass for all different engine types. Each subclass turns {@link ConnectionParams}
@@ -32,6 +33,7 @@ public abstract class AbstractSQLClient implements SQLClient {
     private static final Logger logger = LoggerFactory.getLogger(AbstractSQLClient.class);
 
     protected final ConnectionParams params;
+    private final Properties properties;
 
     /**
      * Constructor
@@ -39,6 +41,8 @@ public abstract class AbstractSQLClient implements SQLClient {
      */
     AbstractSQLClient(ConnectionParams params) {
         this.params = Objects.requireNonNull(params, "params");
+        // properties() returns a fresh copy owned by this client; read it repeatedly without recopying.
+        this.properties = params.properties();
     }
 
     protected abstract DataSource initDataSource();
@@ -72,18 +76,33 @@ public abstract class AbstractSQLClient implements SQLClient {
     }
 
     protected String stringProperty(String key) {
-        return params.properties().getProperty(key);
+        return properties.getProperty(key);
     }
 
     protected Boolean booleanProperty(String key) {
-        return toBooleanObject(params.properties().getProperty(key));
+        return toBooleanObject(properties.getProperty(key));
+    }
+
+    protected void applyStringProperty(String key, Consumer<String> setter) {
+        String value = stringProperty(key);
+        if (value != null) {
+            setter.accept(value);
+        }
+    }
+
+    protected void applyBooleanProperty(String key, Consumer<Boolean> setter) {
+        Boolean value = booleanProperty(key);
+        if (value != null) {
+            setter.accept(value);
+        }
     }
 
     /**
      * Builds driver connection properties: every custom property, then user and password.
      */
     protected Properties driverProperties() {
-        Properties props = params.properties();
+        Properties props = new Properties();
+        props.putAll(properties);
         if (params.user() != null) {
             props.setProperty("user", params.user());
         }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
+
 plugins {
     `java-library`
     application
@@ -112,7 +114,11 @@ application {
 
 tasks.jar {
     manifest {
-        attributes("Implementation-Version" to project.version)
+        attributes(
+            "Automatic-Module-Name" to "io.github.chetmancini.pouroversql",
+            "Implementation-Title" to "pourover-sql",
+            "Implementation-Version" to project.version,
+        )
     }
 }
 
@@ -191,7 +197,7 @@ publishing {
             from(components["java"])
             pom {
                 name = "Pour Over SQL"
-                description = "A flexible SQL querying library"
+                description = "Run SQL against JDBC databases and return rows as lists, streams, or JSONL/CSV files"
                 url = "https://github.com/chetmancini/pourover-sql"
                 licenses {
                     license {
@@ -207,8 +213,8 @@ publishing {
                     }
                 }
                 scm {
-                    connection = "scm:git:git://github.com/chetmancini/pourover-sql.git"
-                    developerConnection = "scm:git:ssh://github.com/chetmancini/pourover-sql.git"
+                    connection = "scm:git:https://github.com/chetmancini/pourover-sql.git"
+                    developerConnection = "scm:git:ssh://git@github.com/chetmancini/pourover-sql.git"
                     url = "https://github.com/chetmancini/pourover-sql"
                 }
             }
@@ -233,10 +239,19 @@ signing {
     }
 }
 
-// Doclint checks the API docs (also for :demo and :examples); missing comments are allowed,
-// malformed ones are not. Warnings are shown, so a clean build prints none.
+// Compile everything with all lint checks and fail on any warning. Doclint checks the API docs
+// (also for :demo and :examples); missing comments are allowed, malformed ones are not. Archives
+// are reproducible so rebuilds of the same commit produce identical jars and zips.
 allprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+        options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+    }
     tasks.withType<Javadoc>().configureEach {
         (options as StandardJavadocDocletOptions).addStringOption("Xdoclint:all,-missing", "-quiet")
+    }
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
     }
 }

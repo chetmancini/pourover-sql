@@ -230,6 +230,14 @@ class PouroverCommandTest {
     }
 
     @Test
+    void stdinSqlPreservesLineEndings() throws Exception {
+        int code = run("SELECT 'a\r\nb' AS note\r\n", password, "-u", "me", "-f", file());
+        assertThat(code).isZero();
+        assertThat(lines()).hasSize(1);
+        assertThat(lines().get(0)).contains("a\\r\\nb");
+    }
+
+    @Test
     void sqlIsReadFromFileWhenGiven() throws Exception {
         Path sql = dir.resolve("q.sql");
         Files.writeString(sql, "SELECT id FROM users WHERE id = 1");

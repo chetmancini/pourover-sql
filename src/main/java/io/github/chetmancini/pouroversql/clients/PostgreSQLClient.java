@@ -51,32 +51,14 @@ public class PostgreSQLClient extends AbstractSQLClient {
         Boolean readOnly = this.booleanProperty("readOnly");
         ds.setReadOnly(readOnly == null || readOnly);
 
-        Boolean ssl = this.booleanProperty("ssl");
-        if (ssl != null) {
-            ds.setSsl(ssl);
-        }
-        Boolean binaryTransfer = this.booleanProperty("binaryTransfer");
-        if (binaryTransfer != null) {
-            ds.setBinaryTransfer(binaryTransfer);
-        }
-        if (this.stringProperty("kerberosServerName") != null) {
-            ds.setKerberosServerName(this.stringProperty("kerberosServerName"));
-        }
-        if (this.stringProperty("sslCert") != null) {
-            ds.setSslCert(this.stringProperty("sslCert"));
-        }
-        if (this.stringProperty("sslKey") != null) {
-            ds.setSslKey(this.stringProperty("sslKey"));
-        }
-        if (this.stringProperty("sslMode") != null) {
-            ds.setSslMode(this.stringProperty("sslMode"));
-        }
-        if (this.stringProperty("sslPassword") != null) {
-            ds.setSslPassword(this.stringProperty("sslPassword"));
-        }
-        if (this.stringProperty("sslRootCert") != null) {
-            ds.setSslRootCert(this.stringProperty("sslRootCert"));
-        }
+        this.applyBooleanProperty("ssl", ds::setSsl);
+        this.applyBooleanProperty("binaryTransfer", ds::setBinaryTransfer);
+        this.applyStringProperty("kerberosServerName", ds::setKerberosServerName);
+        this.applyStringProperty("sslCert", ds::setSslCert);
+        this.applyStringProperty("sslKey", ds::setSslKey);
+        this.applyStringProperty("sslMode", ds::setSslMode);
+        this.applyStringProperty("sslPassword", ds::setSslPassword);
+        this.applyStringProperty("sslRootCert", ds::setSslRootCert);
         return ds;
     }
 

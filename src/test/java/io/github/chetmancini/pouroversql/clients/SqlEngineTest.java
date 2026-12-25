@@ -18,6 +18,7 @@ package io.github.chetmancini.pouroversql.clients;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class SqlEngineTest {
 
@@ -47,6 +48,12 @@ public class SqlEngineTest {
         assertEquals(SqlEngine.SQLSERVER, SqlEngine.byName("SQL Server"));
         assertEquals(SqlEngine.ORACLE, SqlEngine.byName("oracle db"));
         assertEquals(SqlEngine.INFORMIX, SqlEngine.byName("ibm informix"));
+    }
+
+    @Test
+    public void unknownAndNullNamesReturnNull() {
+        assertNull(SqlEngine.byName("nosuchdb"));
+        assertNull(SqlEngine.byName(null));
     }
 
     @Test

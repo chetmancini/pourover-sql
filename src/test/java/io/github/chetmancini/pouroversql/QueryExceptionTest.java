@@ -17,6 +17,7 @@ package io.github.chetmancini.pouroversql;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.Serial;
 import java.sql.SQLException;
 import java.util.Properties;
 import java.util.UUID;
@@ -371,6 +372,8 @@ class QueryExceptionTest {
     }
 
     private static final class CycleThrowable extends Throwable {
+        @Serial
+        private static final long serialVersionUID = 1L;
         private Throwable cause;
 
         private CycleThrowable(String message) {
@@ -384,6 +387,9 @@ class QueryExceptionTest {
     }
 
     private static final class DriverSQLException extends SQLException {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
         private DriverSQLException(String message) {
             super(message);
         }

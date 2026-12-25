@@ -58,37 +58,16 @@ public class SQLServerClient extends AbstractSQLClient {
             ds.setEncrypt(Boolean.toString(encrypt));
         }
         ds.setTrustServerCertificate(this.flag("trustServerCertificate"));
-        if (this.stringProperty("trustStore") != null) {
-            ds.setTrustStore(this.stringProperty("trustStore"));
-        }
-        if (this.stringProperty("trustStorePassword") != null) {
-            ds.setTrustStorePassword(this.stringProperty("trustStorePassword"));
-        }
-        if (this.stringProperty("trustStoreType") != null) {
-            ds.setTrustStoreType(this.stringProperty("trustStoreType"));
-        }
-        if (this.stringProperty("accessToken") != null) {
-            ds.setAccessToken(this.stringProperty("accessToken"));
-        }
-        if (this.stringProperty("authentication") != null) {
-            ds.setAuthentication(this.stringProperty("authentication"));
-        }
-        if (this.stringProperty("authenticationScheme") != null) {
-            ds.setAuthenticationScheme(this.stringProperty("authenticationScheme"));
-        }
-        if (this.stringProperty("columnEncryptionSetting") != null) {
-            ds.setColumnEncryptionSetting(this.stringProperty("columnEncryptionSetting"));
-        }
-        if (this.stringProperty("failoverPartner") != null) {
-            ds.setFailoverPartner(this.stringProperty("failoverPartner"));
-        }
-        Boolean integratedSecurity = this.booleanProperty("integratedSecurity");
-        if (integratedSecurity != null) {
-            ds.setIntegratedSecurity(integratedSecurity);
-        }
-        if (this.stringProperty("hostNameInCertificate") != null) {
-            ds.setHostNameInCertificate(this.stringProperty("hostNameInCertificate"));
-        }
+        this.applyStringProperty("trustStore", ds::setTrustStore);
+        this.applyStringProperty("trustStorePassword", ds::setTrustStorePassword);
+        this.applyStringProperty("trustStoreType", ds::setTrustStoreType);
+        this.applyStringProperty("accessToken", ds::setAccessToken);
+        this.applyStringProperty("authentication", ds::setAuthentication);
+        this.applyStringProperty("authenticationScheme", ds::setAuthenticationScheme);
+        this.applyStringProperty("columnEncryptionSetting", ds::setColumnEncryptionSetting);
+        this.applyStringProperty("failoverPartner", ds::setFailoverPartner);
+        this.applyBooleanProperty("integratedSecurity", ds::setIntegratedSecurity);
+        this.applyStringProperty("hostNameInCertificate", ds::setHostNameInCertificate);
         return ds;
     }
 

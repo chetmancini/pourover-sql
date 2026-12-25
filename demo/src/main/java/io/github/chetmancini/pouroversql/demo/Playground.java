@@ -32,14 +32,15 @@ import org.h2.jdbcx.JdbcDataSource;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serial;
 import java.io.UncheckedIOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -53,8 +54,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -358,6 +359,9 @@ public final class Playground {
     private static final class ResultBuffer implements java.util.function.Consumer<Map<String, Object>> {
         /** Thrown to stop reading once the result is full. */
         static final class Full extends RuntimeException {
+            @Serial
+            private static final long serialVersionUID = 1L;
+
             Full() {
                 super(null, null, false, false);
             }
@@ -495,6 +499,9 @@ public final class Playground {
 
         /** Thrown for text this scanner cannot classify with the same result as H2's own lexer. */
         static final class UnsupportedSyntaxException extends RuntimeException {
+            @Serial
+            private static final long serialVersionUID = 1L;
+
             UnsupportedSyntaxException(String message) {
                 super(message);
             }

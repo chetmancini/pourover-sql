@@ -5,8 +5,8 @@
 | PostgreSQL | `org.postgresql:postgresql:42.7.15`, class `org.postgresql.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Yes (`postgres:16-alpine`) |
 | MySQL | `com.mysql:mysql-connector-j:26.10.0`, class `com.mysql.cj.jdbc.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Yes (`mysql:8.4`) |
 | SQL Server | `com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11`, class `com.microsoft.sqlserver.jdbc.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
-| Snowflake | `net.snowflake:snowflake-jdbc:4.4.1`, class `net.snowflake.client.jdbc.SnowflakeDriver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
-| Redshift | `com.amazon.redshift:redshift-jdbc42:2.3.0` (Maven Central), class `com.amazon.redshift.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
+| Snowflake | `net.snowflake:snowflake-jdbc:4.4.2`, class `net.snowflake.client.jdbc.SnowflakeDriver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
+| Redshift | `com.amazon.redshift:redshift-jdbc42:2.3.1` (Maven Central), class `com.amazon.redshift.Driver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
 | Informix | `com.ibm.informix:jdbc:15.0.1.4` (Maven Central), class `com.informix.jdbc.IfxDriver` | Optional (`-Pengines`) | Add the artifact to your build | Not e2e tested |
 | Athena | Official AWS Athena JDBC driver, class `com.amazon.athena.jdbc.AthenaDriver` (URL schemes `jdbc:athena`, deprecated `jdbc:awsathena`) | User-supplied | See below | Not e2e tested |
 
@@ -41,6 +41,6 @@ Supply the jar on the classpath:
 ## Notes
 
 - PostgreSQL and MySQL are tested end to end against real databases in Testcontainers (`./gradlew e2eTest`, needs Docker; skipped when Docker is unavailable, and not part of `build`). The other engines are not e2e tested.
-- Redshift and Informix resolve from Maven Central at current versions, so `-Pengines` can bundle them.
+- All bundled drivers except Athena resolve from Maven Central, so `-Pengines` can bundle them.
 - The published POM lists only `slf4j-api` (compile) and Gson (runtime). No driver or picocli is a dependency.
 - `slf4j-simple` is a CLI-only runtime binding (included in the fat jar and `./gradlew run`), never in the library POM.

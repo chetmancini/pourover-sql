@@ -41,19 +41,20 @@ public enum SqlEngine {
             case "ORACLE_DB" -> ORACLE.name();
             case "POSTGRES" -> POSTGRESQL.name();
             case "IBM_INFORMIX" -> INFORMIX.name();
-            default -> name.toUpperCase(Locale.ROOT);
+            default -> cleaned;
         };
     }
 
     /**
-     * Safer version of converting a string to enum.
-     * Resiliant against differences in common names (MySQL vs MariaDB)
-     * or Postgres vs Postgresql.
-     * Case insensitive
-     * @param name the String name of the db type to parse.
-     * @return The SQLEngine that matches the given name.
+     * Case-insensitive lookup that also accepts common aliases (for example
+     * {@code mssql}, {@code mariadb}, {@code postgres} and names with spaces).
+     * @param name the engine name, or null
+     * @return the matching engine, or null when the name is unknown or null
      */
     public static SqlEngine byName(String name) {
+        if (name == null) {
+            return null;
+        }
         String normalized = normalizeName(name);
         try {
             return SqlEngine.valueOf(normalized);
